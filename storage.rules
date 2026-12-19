@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /bimbingan/{bimbinganId}/{fileName} {
+      function peserta() {
+        let bimbingan = firestore.get(
+          /databases/(default)/documents/bimbingan/$(bimbinganId)
+        ).data;
+        return request.auth != null &&
+          (bimbingan.mahasiswaId == request.auth.uid ||
+           bimbingan.dosenId == request.auth.uid);
+      }
+
+      allow read: if peserta();
+      allow create: if peserta() &&
+        request.resource.size <= 10485760 &&
+        request.resource.contentType == 'application/pdf';
+      allow update, delete: if false;
+    }
+  }
+}

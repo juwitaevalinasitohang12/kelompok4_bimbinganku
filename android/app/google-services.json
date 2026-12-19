@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "102275756023",
-    "project_id": "im-relawan-166cb",
-    "storage_bucket": "im-relawan-166cb.firebasestorage.app"
+    "project_number": "508810284098",
+    "project_id": "bimbinganku-5d13e",
+    "storage_bucket": "bimbinganku-5d13e.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:102275756023:android:ec3aac11723a315baa88f2",
+        "mobilesdk_app_id": "1:508810284098:android:1347755bc9a48a18ebf1db",
         "android_client_info": {
           "package_name": "com.example.im_relawan"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAJbG2dYbjOehbPgmnXvZMGNsEQiY42cHQ"
+          "current_key": "AIzaSyCimkc97PpDgzfy2za5HT0tPkD4iQ9WgwA"
         }
       ],
       "services": {

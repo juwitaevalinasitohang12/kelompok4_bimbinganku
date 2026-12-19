@@ -1,39 +1,30 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-import 'package:im_relawan/firebase_options.dart';
-import 'package:im_relawan/routing/app_router.dart';
-import 'package:im_relawan/ui/core/themes/app_theme.dart';
-import 'package:im_relawan/ui/core/themes/util.dart';
+import 'firebase_options.dart';
+import 'screens/app_startup_screen.dart';
+import 'theme/app_theme.dart';
+import 'utils/app_utils.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // Login anonim otomatis (tanpa halaman login)
-  if (FirebaseAuth.instance.currentUser == null) {
-    await FirebaseAuth.instance.signInAnonymously();
-  }
-
-  runApp(const ProviderScope(child: MainApp()));
+  await initializeDateFormatting('id_ID');
+  runApp(const BimbinganKuApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class BimbinganKuApp extends StatelessWidget {
+  const BimbinganKuApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    TextTheme textTheme = createTextTheme(context, "Inter", "Montserrat");
-
-    MaterialTheme theme = MaterialTheme(textTheme);
-
-    return MaterialApp.router(
-      title: 'Im Relawan',
-      theme: theme.light(),
-      routerConfig: router,
-      // showSemanticsDebugger: true,
+    return MaterialApp(
+      title: 'BimbinganKu',
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(),
+      scaffoldMessengerKey: messengerKey,
+      home: const AppStartupScreen(),
     );
   }
 }
