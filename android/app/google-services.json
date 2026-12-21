@@ -1,29 +1,33 @@
 {
-  "project_info": {
-    "project_number": "508810284098",
-    "project_id": "bimbinganku-5d13e",
-    "storage_bucket": "bimbinganku-5d13e.firebasestorage.app"
-  },
-  "client": [
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:508810284098:android:1347755bc9a48a18ebf1db",
-        "android_client_info": {
-          "package_name": "com.example.im_relawan"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCimkc97PpDgzfy2za5HT0tPkD4iQ9WgwA"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    }
-  ],
-  "configuration_version": "1"
+    "project_info":  {
+                         "project_number":  "508810284098",
+                         "project_id":  "bimbinganku-5d13e",
+                         "storage_bucket":  "bimbinganku-5d13e.firebasestorage.app"
+                     },
+    "client":  [
+                   {
+                       "client_info":  {
+                                           "mobilesdk_app_id":  "1:508810284098:android:1d7096cca1af27b7ebf1db",
+                                           "android_client_info":  {
+                                                                       "package_name":  "com.example.kelompok4_bimbinganku"
+                                                                   }
+                                       },
+                       "oauth_client":  [
+
+                                        ],
+                       "api_key":  [
+                                       {
+                                           "current_key":  "AIzaSyCimkc97PpDgzfy2za5HT0tPkD4iQ9WgwA"
+                                       }
+                                   ],
+                       "services":  {
+                                        "appinvite_service":  {
+                                                                  "other_platform_oauth_client":  [
+
+                                                                                                  ]
+                                                              }
+                                    }
+                   }
+               ],
+    "configuration_version":  "1"
 }
