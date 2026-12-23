@@ -13,7 +13,8 @@ class AuthGagal implements Exception {
 String pesanAuth(String code) {
   switch (code) {
     case 'email-already-in-use':
-      return 'Email sudah terdaftar.';
+      return 'Email ini sudah memiliki akun. Gunakan email pribadi yang berbeda '
+          'untuk tiap akun, atau masuk dengan email ini jika akun Anda sudah ada.';
     case 'weak-password':
       return 'Kata sandi minimal 8 karakter.';
     case 'invalid-email':
@@ -63,10 +64,7 @@ class AuthService {
       .map((d) => d.exists ? UserModel.fromDoc(d) : null);
 
   /// Login dengan NIM/NIP atau email kampus (tidak membatasi peran).
-  Future<void> login({
-    required String id,
-    required String sandi,
-  }) async {
+  Future<void> login({required String id, required String sandi}) async {
     const salah = 'NIM/email atau kata sandi tidak sesuai.';
     var email = id.trim();
     User? penggunaMasuk;

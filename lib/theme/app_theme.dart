@@ -1,35 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../models/bimbingan_model.dart';
 
 class AppColors {
-  static const primary = Color(0xFF176B63);
-  static const primaryGelap = Color(0xFF104C48);
-  static const primaryMuda = Color(0xFF4D9A8F);
-  static const headerMint = Color(0xFFE4F3EF);
-  static const headerMintGelap = Color(0xFFCBE7E0);
-  static const headerTeks = Color(0xFF172F35);
-  static const headerTeksRedup = Color(0xFF4E696B);
-  static const biruMuda = Color(0xFFE8EFF7);
-  static const mint = Color(0xFFE5F3F0);
-  static const mintGelap = Color(0xFF26745B);
+  static const primary = Color(0xFF2563EB);
+  static const primaryGelap = Color(0xFF1D4ED8);
+  static const primaryMuda = Color(0xFF3B82F6);
+  static const headerMint = Color(0xFFF1F5FD);
+  static const headerMintGelap = Color(0xFFE4ECFC);
+  static const headerTeks = Color(0xFF0F172A);
+  static const headerTeksRedup = Color(0xFF475569);
+  static const biruMuda = Color(0xFFE8F1FF);
+  static const mint = Color(0xFFE5F3EC);
+  static const mintGelap = Color(0xFF087443);
   static const peach = Color(0xFFFFF1DF);
   static const coral = Color(0xFFFCE8E4);
-  static const lavender = Color(0xFFE7EBF4);
-  static const background = Color(0xFFF5F7F6);
+  static const lavender = Color(0xFFE8F1FF);
+  static const background = Color(0xFFF8FAFC);
   static const surface = Color(0xFFFFFFFF);
-  static const border = Color(0xFFE1E9E6);
-  static const borderStrong = Color(0xFFC9D2DA);
-  static const surfaceMuted = Color(0xFFEDF1F4);
-  static const teksHalus = Color(0xFF9AA5AF);
+  static const border = Color(0xFFE4ECFC);
+  static const borderStrong = Color(0xFFCBD5E1);
+  static const surfaceMuted = Color(0xFFF1F5FD);
+  static const teksHalus = Color(0xFF64748B);
   static const danger = Color(0xFFB3261E);
-  static const teks = Color(0xFF1B3035);
-  static const teksRedup = Color(0xFF627477);
+  static const teks = Color(0xFF0F172A);
+  static const teksRedup = Color(0xFF475569);
   static const putih = Color(0xFFFFFFFF);
-  static const abuMuda = Color(0xFF8E9A9F);
-  static const gradientAwal = Color(0xFF176B63);
-  static const gradientAkhir = Color(0xFF104C48);
+  static const abuMuda = Color(0xFF64748B);
+  static const gradientAwal = Color(0xFF2563EB);
+  static const gradientAkhir = Color(0xFF1D4ED8);
 }
 
 class StatusStyle {
@@ -91,17 +90,46 @@ ThemeData buildAppTheme() {
     borderRadius: BorderRadius.circular(14),
     borderSide: const BorderSide(color: AppColors.border),
   );
-  final textTheme = GoogleFonts.openSansTextTheme().copyWith(
-    displayLarge: GoogleFonts.poppins(fontWeight: FontWeight.w700),
-    displayMedium: GoogleFonts.poppins(fontWeight: FontWeight.w700),
-    displaySmall: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-    headlineLarge: GoogleFonts.poppins(fontWeight: FontWeight.w700),
-    headlineMedium: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-    headlineSmall: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-    titleLarge: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-    titleMedium: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-    titleSmall: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-  );
+  final textTheme = ThemeData.light().textTheme
+      .apply(fontFamily: 'Lato')
+      .copyWith(
+        displayLarge: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w700,
+        ),
+        displayMedium: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w700,
+        ),
+        displaySmall: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w700,
+        ),
+        headlineLarge: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w700,
+        ),
+        headlineMedium: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w700,
+        ),
+        headlineSmall: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w700,
+        ),
+        titleLarge: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w700,
+        ),
+        titleMedium: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w600,
+        ),
+        titleSmall: const TextStyle(
+          fontFamily: 'Lato',
+          fontWeight: FontWeight.w600,
+        ),
+      );
   return ThemeData(
     useMaterial3: true,
     textTheme: textTheme,
@@ -166,7 +194,7 @@ ThemeData buildAppTheme() {
     navigationBarTheme: NavigationBarThemeData(
       height: 76,
       backgroundColor: Colors.white,
-      indicatorColor: Color(0xFFDCEFEA),
+      indicatorColor: Color(0xFFE8F1FF),
       elevation: 0,
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(

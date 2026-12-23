@@ -53,19 +53,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     width: double.infinity,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [AppColors.primary, AppColors.primaryGelap],
-      ),
+      color: AppColors.primary,
       borderRadius: BorderRadius.circular(30),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x262459D3),
-          blurRadius: 24,
-          offset: Offset(0, 12),
-        ),
-      ],
     ),
     child: Stack(
       children: [

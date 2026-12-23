@@ -57,7 +57,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _emailValidator(String? v) {
     if (v == null || v.trim().isEmpty) return 'Wajib diisi.';
-    if (!v.contains('@') || !v.contains('.')) return 'Masukkan email yang valid.';
+    if (!v.contains('@') || !v.contains('.'))
+      return 'Masukkan email yang valid.';
     return null;
   }
 
@@ -120,9 +121,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   (dosen) => satuKampus(dosen.kampus, _kampusCtrl.text.trim()),
                 )
                 .toList();
-            if (snap.hasError ||
-                !snap.hasData ||
-                _dosenList.isEmpty) {
+            if (snap.hasError || !snap.hasData || _dosenList.isEmpty) {
               return Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -141,8 +140,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               );
             }
             return DropdownButtonFormField<String>(
-              initialValue:
-                  _dosenList.any((d) => d.uid == _dosenId) ? _dosenId : null,
+              initialValue: _dosenList.any((d) => d.uid == _dosenId)
+                  ? _dosenId
+                  : null,
               isExpanded: true,
               hint: const Text('Pilih dosen pembimbing'),
               items: _dosenList
@@ -171,7 +171,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
                 ),
               ),
             );
@@ -192,127 +195,143 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              GradientHeader(
-                judul: judul,
-                subjudul: subJudul,
-                tinggi: 200,
-              ),
+              GradientHeader(judul: judul, subjudul: subJudul, tinggi: 200),
               const SizedBox(height: 24),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: ModernCard(
                   child: Form(
                     key: _form,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Lengkapi data akun ${_dosen ? 'dosen' : 'mahasiswa'} Anda.',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.teksRedup,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                InputField(
-                  label: 'Nama lengkap',
-                  controller: _nama,
-                  hint: 'Masukkan nama lengkap',
-                  icon: Icons.person_outline,
-                  validator: _wajib,
-                ),
-                const SizedBox(height: 16),
-                InputField(
-                  label: _dosen ? 'NIP' : 'NIM',
-                  controller: _nomor,
-                  hint: 'Masukkan ${_dosen ? 'NIP' : 'NIM'}',
-                  icon: Icons.badge_outlined,
-                  keyboardType: TextInputType.number,
-                  validator: _wajib,
-                ),
-                const SizedBox(height: 16),
-                InputField(
-                  label: 'Email kampus',
-                  controller: _email,
-                  hint: 'nama@kampus.ac.id',
-                  icon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: _emailValidator,
-                ),
-                const SizedBox(height: 16),
-                InputField(
-                  label: 'Kampus',
-                  controller: _kampusCtrl,
-                  hint: 'Contoh: Untag',
-                  icon: Icons.school_outlined,
-                  validator: _wajib,
-                ),
-                const SizedBox(height: 16),
-                InputField(
-                  label: 'Kata sandi',
-                  controller: _sandi,
-                  hint: 'Minimal 8 karakter',
-                  icon: Icons.lock_outline,
-                  obscureText: !_lihat,
-                  validator: (v) => (v == null || v.length < 8)
-                      ? 'Minimal 8 karakter.'
-                      : null,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _lihat ? Icons.visibility : Icons.visibility_off,
-                      size: 20,
-                      color: AppColors.abuMuda,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Lengkapi data akun ${_dosen ? 'dosen' : 'mahasiswa'} Anda.',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.teksRedup,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        InputField(
+                          label: 'Nama lengkap',
+                          controller: _nama,
+                          hint: 'Masukkan nama lengkap',
+                          icon: Icons.person_outline,
+                          validator: _wajib,
+                        ),
+                        const SizedBox(height: 16),
+                        InputField(
+                          label: _dosen ? 'NIP' : 'NIM',
+                          controller: _nomor,
+                          hint: 'Masukkan ${_dosen ? 'NIP' : 'NIM'}',
+                          icon: Icons.badge_outlined,
+                          keyboardType: TextInputType.number,
+                          validator: _wajib,
+                        ),
+                        const SizedBox(height: 16),
+                        InputField(
+                          label: 'Email akun',
+                          controller: _email,
+                          hint: 'nama@email.com',
+                          icon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: _emailValidator,
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 6),
+                          child: Text(
+                            'Mahasiswa dan dosen memakai email masing-masing. Nama kampus yang sama menghubungkan mereka untuk bimbingan.',
+                            style: TextStyle(
+                              fontSize: 11,
+                              height: 1.4,
+                              color: AppColors.teksRedup,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        InputField(
+                          label: 'Kampus',
+                          controller: _kampusCtrl,
+                          hint: 'Contoh: Untag',
+                          icon: Icons.school_outlined,
+                          validator: _wajib,
+                          onChanged: (_) => setState(() {
+                            if (!_dosenList.any(
+                              (d) =>
+                                  d.uid == _dosenId &&
+                                  satuKampus(d.kampus, _kampusCtrl.text),
+                            )) {
+                              _dosenId = null;
+                            }
+                          }),
+                        ),
+                        const SizedBox(height: 16),
+                        InputField(
+                          label: 'Kata sandi',
+                          controller: _sandi,
+                          hint: 'Minimal 8 karakter',
+                          icon: Icons.lock_outline,
+                          obscureText: !_lihat,
+                          validator: (v) => (v == null || v.length < 8)
+                              ? 'Minimal 8 karakter.'
+                              : null,
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _lihat ? Icons.visibility : Icons.visibility_off,
+                              size: 20,
+                              color: AppColors.abuMuda,
+                            ),
+                            onPressed: () => setState(() => _lihat = !_lihat),
+                          ),
+                        ),
+                        if (_dosen) ...[
+                          const SizedBox(height: 16),
+                          InputField(
+                            label: 'Program studi',
+                            controller: _prodi,
+                            hint: 'Contoh: Informatika',
+                            icon: Icons.school_outlined,
+                            validator: _wajib,
+                          ),
+                        ] else ...[
+                          const SizedBox(height: 16),
+                          InputField(
+                            label: 'Judul tugas akhir',
+                            controller: _judul,
+                            hint: 'Contoh: Analisis sistem informasi',
+                            icon: Icons.article_outlined,
+                            validator: _wajib,
+                          ),
+                          const SizedBox(height: 16),
+                          _buildDosenPembimbing(),
+                        ],
+                        const SizedBox(height: 24),
+                        PrimaryButton(
+                          label: 'Daftar',
+                          loading: _loading,
+                          onPressed: _daftar,
+                          icon: Icons.person_add_outlined,
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text(
+                              'Sudah punya akun? Masuk',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    onPressed: () => setState(() => _lihat = !_lihat),
                   ),
                 ),
-                if (_dosen) ...[
-                  const SizedBox(height: 16),
-                  InputField(
-                    label: 'Program studi',
-                    controller: _prodi,
-                    hint: 'Contoh: Informatika',
-                    icon: Icons.school_outlined,
-                    validator: _wajib,
-                  ),
-                ] else ...[
-                  const SizedBox(height: 16),
-                  InputField(
-                    label: 'Judul tugas akhir',
-                    controller: _judul,
-                    hint: 'Contoh: Analisis sistem informasi',
-                    icon: Icons.article_outlined,
-                    validator: _wajib,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildDosenPembimbing(),
-                ],
-                const SizedBox(height: 24),
-                PrimaryButton(
-                  label: 'Daftar',
-                  loading: _loading,
-                  onPressed: _daftar,
-                  icon: Icons.person_add_outlined,
-                ),
-                const SizedBox(height: 16),
-                Center(
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(
-                      'Sudah punya akun? Masuk',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
-    ],
-    ),
-    ),
-    ),
-  );
-}
+    );
+  }
 }

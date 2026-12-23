@@ -64,13 +64,6 @@ class AppCard extends StatelessWidget {
       color: color,
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: AppColors.border),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x0B21334A),
-          blurRadius: 18,
-          offset: Offset(0, 6),
-        ),
-      ],
     ),
     child: Material(
       color: Colors.transparent,
@@ -341,6 +334,7 @@ class InputField extends StatelessWidget {
     this.validator,
     this.suffixIcon,
     this.enabled = true,
+    this.onChanged,
   });
   final String label;
   final TextEditingController controller;
@@ -351,6 +345,7 @@ class InputField extends StatelessWidget {
   final String? Function(String?)? validator;
   final Widget? suffixIcon;
   final bool enabled;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -367,7 +362,11 @@ class InputField extends StatelessWidget {
               ],
               Text(
                 label,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.teksRedup),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.teksRedup,
+                ),
               ),
             ],
           ),
@@ -378,17 +377,36 @@ class InputField extends StatelessWidget {
           obscureText: obscureText,
           enabled: enabled,
           validator: validator,
+          onChanged: onChanged,
           style: const TextStyle(fontSize: 14, color: AppColors.teks),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(fontSize: 14, color: AppColors.abuMuda),
             filled: true,
             fillColor: enabled ? AppColors.surface : AppColors.lavender,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
-            errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.danger)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.danger),
+            ),
             suffixIcon: suffixIcon,
           ),
         ),
@@ -422,15 +440,36 @@ class PrimaryButton extends StatelessWidget {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.putih,
           disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           elevation: 0,
         ),
         child: loading
-            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 10)],
-                Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              ]),
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 20),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -458,13 +497,24 @@ class OutlineButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.primary, width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           elevation: 0,
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 10)],
-          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-        ]),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20),
+              const SizedBox(width: 10),
+            ],
+            Text(
+              label,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -500,27 +550,60 @@ class _DropdownKampusState extends State<DropdownKampus> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(
             children: [
-              const Icon(Icons.school_outlined, size: 16, color: AppColors.primaryMuda),
+              const Icon(
+                Icons.school_outlined,
+                size: 16,
+                color: AppColors.primaryMuda,
+              ),
               const SizedBox(width: 6),
               Text(
                 widget.label,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.teksRedup),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.teksRedup,
+                ),
               ),
             ],
           ),
         ),
         DropdownButtonFormField<String>(
           initialValue: widget.initialValue,
-          hint: Text(widget.hint ?? 'Pilih kampus', style: const TextStyle(fontSize: 14, color: AppColors.abuMuda)),
-          items: widget.items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 14)))).toList(),
+          hint: Text(
+            widget.hint ?? 'Pilih kampus',
+            style: const TextStyle(fontSize: 14, color: AppColors.abuMuda),
+          ),
+          items: widget.items
+              .map(
+                (e) => DropdownMenuItem(
+                  value: e,
+                  child: Text(e, style: const TextStyle(fontSize: 14)),
+                ),
+              )
+              .toList(),
           onChanged: widget.onChanged,
           decoration: InputDecoration(
             filled: true,
             fillColor: AppColors.surface,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
           ),
         ),
       ],
@@ -548,14 +631,13 @@ class ModernCard extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 2))],
       ),
       child: child,
     );
   }
 }
 
-/// Header dengan gradient dan judul.
+/// Header utama dengan warna brand dan judul.
 class GradientHeader extends StatelessWidget {
   const GradientHeader({
     super.key,
@@ -573,9 +655,8 @@ class GradientHeader extends StatelessWidget {
       height: tinggi,
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.gradientAwal, AppColors.gradientAkhir]),
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(30),
-        boxShadow: const [BoxShadow(color: Color(0x262459D3), blurRadius: 24, offset: Offset(0, 12))],
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -585,13 +666,35 @@ class GradientHeader extends StatelessWidget {
           children: [
             if (subjudul != null) ...[
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: const Color(0x26FFFFFF), borderRadius: BorderRadius.circular(20)),
-                child: Text(subjudul!, style: const TextStyle(color: Colors.white, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0x26FFFFFF),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  subjudul!,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
             ],
-            Text(judul, style: const TextStyle(color: Colors.white, fontSize: 26, height: 1.15, fontWeight: FontWeight.w800)),
+            Text(
+              judul,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                height: 1.15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ],
         ),
       ),
@@ -612,7 +715,11 @@ class FieldLabel extends StatelessWidget {
         children: [
           Text(
             text,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.teksRedup),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.teksRedup,
+            ),
           ),
         ],
       ),
@@ -671,7 +778,9 @@ class SplashLoader extends StatelessWidget {
                   if (onKeluar != null)
                     TextButton(
                       onPressed: onKeluar,
-                      style: TextButton.styleFrom(foregroundColor: Colors.white),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                      ),
                       child: const Text('Keluar'),
                     ),
                 ],
@@ -746,15 +855,16 @@ class _RingLoaderState extends State<_RingLoader>
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return RotationTransition(
-      turns: reduceMotion
-          ? const AlwaysStoppedAnimation(0)
-          : _c,
+      turns: reduceMotion ? const AlwaysStoppedAnimation(0) : _c,
       child: Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 3),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.25),
+            width: 3,
+          ),
         ),
         child: const CircularProgressIndicator(
           strokeWidth: 3,
