@@ -57,8 +57,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _emailValidator(String? v) {
     if (v == null || v.trim().isEmpty) return 'Wajib diisi.';
-    if (!v.contains('@') || !v.contains('.'))
+    if (!v.contains('@') || !v.contains('.')) {
       return 'Masukkan email yang valid.';
+    }
     return null;
   }
 

@@ -1,102 +1,116 @@
 # BimbinganKu
 
-Aplikasi Flutter untuk membantu mahasiswa mengajukan dan memantau bimbingan
-tugas akhir, serta membantu dosen mengelola jadwal dan pengajuan.
+Aplikasi Android untuk menghubungkan mahasiswa dan dosen dalam bimbingan tugas akhir. Mahasiswa dapat mengajukan jadwal dan memantau progres skripsi; dosen dapat mengatur ketersediaan serta merespons pengajuan.
 
-## Antarmuka
+## Fitur
 
-Antarmuka disusun dari frame dan screenshot prototype yang tersedia, dengan
-gaya sederhana dan ringan. Verifikasi pixel-perfect seluruh frame memerlukan
-tautan atau berkas Figma lengkap.
+- Pendaftaran dan login mahasiswa atau dosen menggunakan email dan kata sandi.
+- Pencarian dosen berdasarkan nama kampus yang diisi pada profil.
+- Pengaturan ketersediaan dosen dan pengajuan jadwal bimbingan.
+- Status bimbingan, percakapan, serta berbagi lampiran PDF hingga 10 MB.
+- Progres Bab 1–3 dan target selesai skripsi.
 
-- **Mahasiswa:** beranda menampilkan jadwal bimbingan berikutnya dan pengajuan
-  terbaru. Navigasi bawah menyediakan Beranda, Bimbingan, dan Profil.
-- **Jadwal mahasiswa:** kalender mingguan, jadwal tanggal terpilih, pengajuan
-  yang menunggu respons, dan riwayat sesi.
-- **Dosen:** beranda merangkum pengajuan masuk dan jadwal minggu ini. Navigasi
-  menyediakan Beranda, Jadwal, Ketersediaan, dan Profil.
-- **Pengajuan:** pilih dosen, tanggal dan slot waktu, isi topik/catatan, lalu
-  periksa ringkasan sebelum mengirim.
-- **Detail bimbingan:** status dan riwayat perubahan, percakapan real-time
-  mahasiswa-dosen, serta berbagi lampiran PDF.
-- **Progres skripsi:** mahasiswa dapat memperbarui status Bab 1–3 dan target
-  selesai; persentase dihitung dari bab yang benar-benar berstatus selesai.
-- Saat data dimuat, layar menampilkan skeleton. Data kosong dan kegagalan
-  jaringan memiliki tampilan tersendiri; keduanya tidak diisi data contoh.
-- Gaya visual menggunakan warna biru-toska, font Lato, kartu bersudut lembut,
-  dan navigasi bawah yang konsisten di semua layar.
+Mahasiswa dan dosen harus memakai email masing-masing. Mereka dapat terhubung jika nama kampus di profil sama. Firebase Authentication mensyaratkan email unik untuk setiap akun.
 
-## Alur penggunaan
+## Persyaratan
 
-1. Daftarkan akun dosen dan akun mahasiswa menggunakan email serta kata sandi
-   masing-masing.
-2. Dosen mengatur ketersediaan hari dan jam bimbingan.
-3. Mahasiswa memilih dosen, slot yang tersedia, dan topik bimbingan.
-4. Dosen menerima atau menolak pengajuan; mahasiswa memantau statusnya di tab
-   **Bimbingan**.
+- Flutter SDK dan Dart yang memenuhi batas SDK di `pubspec.yaml`.
+- Android Studio dengan Android SDK dan emulator, atau ponsel Android dengan USB debugging aktif.
+- Java 17 untuk Android Gradle Plugin yang dipakai proyek.
+- Koneksi internet untuk mengunduh paket dan mengakses Firebase.
+- Node.js hanya diperlukan jika Anda ingin memasang Firebase CLI dan deploy aturan Firebase.
 
-Pemilihan dosen memerlukan profil dosen yang sudah tersimpan. Jika belum ada,
-daftar dosen dan slot waktu memang kosong sampai akun dosen dibuat dan jadwalnya
-diatur.
+Periksa instalasi Flutter dan Android toolchain:
 
-## Teknologi
+```sh
+flutter doctor -v
+```
 
-- Flutter dan Dart
-- Firebase Authentication (email dan kata sandi)
-- Cloud Firestore
-- Firebase Storage (lampiran PDF maksimal 10 MB)
+Selesaikan masalah Android toolchain yang dilaporkan oleh perintah tersebut sebelum menjalankan aplikasi.
 
-## Menjalankan aplikasi
+## Menjalankan di Android
 
-Pastikan Flutter dan Android toolchain tersedia, lalu jalankan dari root
-repository:
-
-```powershell
+```sh
+git clone https://github.com/juwitaevalinasitohang12/kelompok4_bimbinganku.git
+cd kelompok4_bimbinganku
 flutter pub get
+flutter devices
 flutter run
 ```
 
-Konfigurasi Firebase Android dan opsi FlutterFire tersedia di
-`android/app/google-services.json` dan `lib/firebase_options.dart`. Pastikan
-keduanya menunjuk ke proyek Firebase yang sama. Aktifkan provider
-**Authentication → Email/Password**, aktifkan Firebase Storage, dan
-publikasikan aturan Firestore serta Storage ke proyek tersebut. Pastikan project
-ID yang dipilih adalah proyek aplikasi.
+Pastikan hanya ada satu emulator atau ponsel Android aktif, atau pilih perangkat dari daftar `flutter devices` dengan `flutter run -d ID_PERANGKAT`. Jalankan dari root proyek, yaitu folder yang berisi `pubspec.yaml`.
 
-Aturan Firestore dapat dipublikasikan dengan Firebase CLI setelah memilih
-proyek yang benar:
+Konfigurasi Firebase Android untuk proyek ini sudah disertakan di `android/app/google-services.json` dan `lib/firebase_options.dart`. Keduanya menunjuk ke proyek Firebase `bimbinganku-5d13e`. Dengan konfigurasi bawaan, aplikasi mencoba memakai backend tersebut; akses tetap bergantung pada layanan Firebase aktif dan aturan keamanannya. Jangan memasukkan data nyata ke backend bersama tanpa izin pengelolanya.
 
-```powershell
-firebase use <project-id>
-firebase deploy --only firestore:rules,storage
-```
+Saat ini hanya Android yang dikonfigurasi. `flutter run` pada web, iOS, macOS, Windows, atau Linux akan gagal karena opsi Firebase untuk platform tersebut belum tersedia.
 
-Jangan menaruh service-account key atau kata sandi pengguna di repository.
+## Menggunakan proyek Firebase sendiri
 
-Data utama Firestore:
+Gunakan bagian ini jika Anda pemilik proyek atau memiliki izin untuk menyiapkan backend sendiri.
 
-- `users` — profil mahasiswa dan dosen
-- `nomor_induk` — pemetaan NIM/NIP ke email untuk proses login
-- `ketersediaan` — jam rutin yang dibuka oleh dosen
-- `bimbingan` — pengajuan dan status bimbingan
-- `bimbingan/{id}/pesan` — pesan dan metadata lampiran PDF
-- `progres_skripsi` — status bab dan target selesai milik mahasiswa
-- `slot_terisi` — penguncian slot agar jadwal tidak bentrok
+1. Buat proyek di Firebase Console dan daftarkan aplikasi Android dengan package name `com.example.kelompok4_bimbinganku` (lihat `android/app/build.gradle.kts`).
+2. Ganti `android/app/google-services.json` dengan file dari aplikasi Android pada proyek Firebase Anda.
+3. Instal FlutterFire CLI dan buat ulang opsi Firebase untuk Android:
+
+   ```sh
+   dart pub global activate flutterfire_cli
+   flutterfire configure --project PROJECT_ID --platforms android
+   ```
+
+   Perintah ini memperbarui `lib/firebase_options.dart`. Jika `flutterfire` tidak dikenali, tambahkan direktori executable Pub Cache ke `PATH`, lalu buka terminal baru.
+
+4. Di Firebase Console, aktifkan **Authentication → Sign-in method → Email/Password**, buat database **Cloud Firestore**, dan siapkan **Cloud Storage**.
+5. Jika ingin menerapkan aturan keamanan dari repo, instal dan login ke Firebase CLI, lalu deploy ke project ID milik Anda:
+
+   ```sh
+   npm install -g firebase-tools
+   firebase login
+   firebase deploy --project PROJECT_ID --only firestore:rules,storage
+   ```
+
+Pastikan `PROJECT_ID` benar sebelum deploy. Perintah tersebut menerbitkan `firestore.rules` dan `storage.rules` ke proyek yang dipilih. Jangan deploy ke proyek produksi atau proyek orang lain tanpa izin.
+
+## Alur penggunaan awal
+
+1. Daftarkan akun dosen dengan email unik, NIP, dan nama kampus.
+2. Masuk sebagai dosen, lalu atur hari dan jam yang tersedia.
+3. Daftarkan akun mahasiswa dengan email unik, NIM, dan nama kampus yang sama dengan dosen.
+4. Masuk sebagai mahasiswa, pilih dosen dari kampus tersebut, lalu ajukan topik, tanggal, dan slot bimbingan.
+5. Dosen merespons pengajuan. Keduanya dapat melihat status dan melanjutkan percakapan pada detail bimbingan.
+
+Nama kampus dicocokkan setelah spasi dirapikan dan huruf diabaikan besar-kecilnya. Jika daftar dosen kosong, pastikan akun dosen sudah terdaftar dan nama kampusnya sesuai.
 
 ## Build APK debug
 
-```powershell
+```sh
 flutter build apk --debug
 ```
 
-APK dibuat di `build/app/outputs/flutter-apk/app-debug.apk`.
+File APK dibuat di `build/app/outputs/flutter-apk/app-debug.apk`. APK debug untuk pengembangan, bukan rilis distribusi. Build pertama dapat lebih lama karena Gradle mengunduh komponen Android yang dibutuhkan.
 
-## Struktur kode
+## Pemeriksaan kode
 
-- `lib/screens/` — layar autentikasi, beranda, jadwal, dan alur bimbingan
-- `lib/widgets/` — kartu, status, pemilih jam, dan komponen bersama
-- `lib/services/` — autentikasi dan akses Firestore
-- `lib/models/` — model pengguna, bimbingan, dan ketersediaan
-- `lib/theme/` — warna dan tema aplikasi
-- `.github/prompts/ui-ux-pro-max.prompt.md` — panduan UI/UX Pro Max untuk
-  GitHub Copilot pada workspace ini
+```sh
+flutter analyze
+```
+
+Jalankan perintah dari root proyek setelah `flutter pub get`.
+
+## Pemecahan masalah
+
+- **`No matching client found for package name`**: package name di `google-services.json` tidak cocok dengan `applicationId` di `android/app/build.gradle.kts`. Unduh file konfigurasi untuk package yang benar.
+- **`DefaultFirebaseOptions have not been configured`**: platform yang dipakai belum didukung. Proyek ini saat ini hanya mengonfigurasi Android.
+- **`operation-not-allowed`** saat mendaftar: aktifkan provider Email/Password pada Firebase Authentication.
+- **`permission-denied`** dari Firestore atau Storage: pastikan aplikasi mengarah ke project Firebase yang benar dan aturan pada bagian di atas sudah diterbitkan.
+- **Perangkat tidak muncul**: jalankan `flutter doctor -v`, aktifkan emulator atau USB debugging, lalu periksa kembali `flutter devices`.
+- **Build Android gagal**: pastikan Android SDK dan Java 17 tersedia, lalu jalankan `flutter clean` dan `flutter pub get` sebelum mencoba lagi.
+- **Peringatan Kotlin Gradle Plugin dari plugin Firebase**: build saat ini tetap berhasil. Ini peringatan kompatibilitas untuk versi Flutter mendatang; perbarui Flutter dan paket FlutterFire saat proyek melakukan upgrade besar.
+
+## Struktur utama
+
+- `lib/screens/` — layar autentikasi, beranda, jadwal, dan alur bimbingan.
+- `lib/widgets/` — komponen antarmuka yang digunakan bersama.
+- `lib/services/` — autentikasi dan akses Firebase.
+- `lib/models/` — model data pengguna, bimbingan, dan ketersediaan.
+- `lib/theme/` — warna dan tema aplikasi.
+- `firestore.rules`, `storage.rules` — aturan keamanan Firebase.
