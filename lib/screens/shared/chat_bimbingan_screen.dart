@@ -1,7 +1,4 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/bimbingan_model.dart';
 import '../../models/pesan_bimbingan_model.dart';
@@ -60,73 +57,9 @@ class _ChatBimbinganScreenState extends State<ChatBimbinganScreen> {
     }
   }
 
-  Future<void> _kirimPdf() async {
-    if (_mengirim || !mounted) return;
-    setState(() => _mengirim = true);
-    try {
-      final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: const ['pdf'],
-      );
-      if (file == null || !mounted) return;
-      final fileSize = await file.length();
-      if (!mounted) return;
-      if (fileSize == null) {
-        showSnack(
-          'File tidak dapat dibaca. Pilih PDF lain.',
-          warna: warnaGagal,
-        );
-        return;
-      }
-      if (fileSize > ChatService.batasLampiran) {
-        showSnack('Ukuran maksimal lampiran adalah 10 MB.', warna: warnaGagal);
-        return;
-      }
-      final bytes = await file.readAsBytes();
-      if (!mounted) return;
-      await ChatService.instance.kirimPdf(
-        bimbinganId: widget.bimbingan.id,
-        pengirim: widget.user,
-        bytes: bytes,
-        fileName: file.name,
-        text: _pesan.text,
-      );
-      if (mounted) _pesan.clear();
-    } on ChatGagal catch (e) {
-      if (mounted) showSnack(e.pesan, warna: warnaGagal);
-    } on PlatformException catch (e) {
-      if (mounted) {
-        showSnack(
-          'Pemilih file gagal dibuka (${e.code}). Coba lagi.',
-          warna: warnaGagal,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _mengirim = false);
-    }
-  }
-
-  Future<void> _bukaLampiran(PesanBimbingan pesan) async {
-    try {
-      final url = await ChatService.instance.urlLampiran(pesan.storagePath);
-      final terbuka = await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!terbuka && mounted) {
-        showSnack(
-          'PDF tidak dapat dibuka di perangkat ini.',
-          warna: warnaGagal,
-        );
-      }
-    } on ChatGagal catch (e) {
-      if (mounted) showSnack(e.pesan, warna: warnaGagal);
-    } on PlatformException catch (e) {
-      if (mounted) {
-        showSnack('PDF gagal dibuka (${e.code}).', warna: warnaGagal);
-      }
-    }
-  }
+  void _infoLampiran() => showSnack(
+    'Lampiran PDF memerlukan Cloud Storage berbayar. Chat teks tetap tersedia.',
+  );
 
   String _ukuran(int bytes) => bytes >= 1024 * 1024
       ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
@@ -181,7 +114,7 @@ class _ChatBimbinganScreenState extends State<ChatBimbinganScreen> {
                   borderRadius: BorderRadius.circular(13),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(13),
-                    onTap: () => _bukaLampiran(pesan),
+                    onTap: _infoLampiran,
                     child: Padding(
                       padding: const EdgeInsets.all(9),
                       child: Row(
@@ -351,8 +284,8 @@ class _ChatBimbinganScreenState extends State<ChatBimbinganScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 IconButton(
-                  tooltip: 'Lampirkan PDF',
-                  onPressed: _mengirim ? null : _kirimPdf,
+                  tooltip: 'PDF memerlukan Cloud Storage berbayar',
+                  onPressed: _mengirim ? null : _infoLampiran,
                   icon: const Icon(Icons.attach_file_rounded),
                   color: AppColors.primary,
                 ),

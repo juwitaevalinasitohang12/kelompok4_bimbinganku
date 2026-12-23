@@ -7,7 +7,8 @@ Aplikasi Android untuk menghubungkan mahasiswa dan dosen dalam bimbingan tugas a
 - Pendaftaran dan login mahasiswa atau dosen menggunakan email dan kata sandi.
 - Pencarian dosen berdasarkan nama kampus yang diisi pada profil.
 - Pengaturan ketersediaan dosen dan pengajuan jadwal bimbingan.
-- Status bimbingan, percakapan, serta berbagi lampiran PDF hingga 10 MB.
+- Status bimbingan dan percakapan teks melalui Cloud Firestore.
+- Lampiran PDF tidak tersedia pada konfigurasi gratis. Cloud Storage memerlukan paket Blaze berbayar.
 - Progres Bab 1–3 dan target selesai skripsi.
 
 Mahasiswa dan dosen harus memakai email masing-masing. Mereka dapat terhubung jika nama kampus di profil sama. Firebase Authentication mensyaratkan email unik untuk setiap akun.
@@ -59,16 +60,18 @@ Gunakan bagian ini jika Anda pemilik proyek atau memiliki izin untuk menyiapkan 
 
    Perintah ini memperbarui `lib/firebase_options.dart`. Jika `flutterfire` tidak dikenali, tambahkan direktori executable Pub Cache ke `PATH`, lalu buka terminal baru.
 
-4. Di Firebase Console, aktifkan **Authentication → Sign-in method → Email/Password**, buat database **Cloud Firestore**, dan siapkan **Cloud Storage**.
-5. Jika ingin menerapkan aturan keamanan dari repo, instal dan login ke Firebase CLI, lalu deploy ke project ID milik Anda:
+4. Di Firebase Console, aktifkan **Authentication → Sign-in method → Email/Password** dan buat database **Cloud Firestore**.
+5. Jika ingin menerapkan aturan Firestore dari repo, instal dan login ke Firebase CLI, lalu deploy ke project ID milik Anda:
 
    ```sh
    npm install -g firebase-tools
    firebase login
-   firebase deploy --project PROJECT_ID --only firestore:rules,storage
+   firebase deploy --project PROJECT_ID --only firestore:rules
    ```
 
-Pastikan `PROJECT_ID` benar sebelum deploy. Perintah tersebut menerbitkan `firestore.rules` dan `storage.rules` ke proyek yang dipilih. Jangan deploy ke proyek produksi atau proyek orang lain tanpa izin.
+Pastikan `PROJECT_ID` benar sebelum deploy. Perintah tersebut menerbitkan `firestore.rules` ke proyek yang dipilih. Jangan deploy ke proyek produksi atau proyek orang lain tanpa izin.
+
+Cloud Storage untuk lampiran PDF tidak disertakan pada konfigurasi gratis karena membutuhkan paket Blaze yang menghubungkan proyek dengan billing. Jangan aktifkan jika ingin tetap memakai paket gratis.
 
 ## Alur penggunaan awal
 

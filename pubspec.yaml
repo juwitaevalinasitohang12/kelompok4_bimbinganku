@@ -13,9 +13,6 @@ dependencies:
   firebase_auth: ^6.7.1
   firebase_core: ^4.15.0
   intl: ^0.20.2
-  firebase_storage: ^13.6.1
-  file_picker: ^13.4.1
-  url_launcher: ^6.3.3
   google_fonts: ^6.2.1
 
 dev_dependencies:
