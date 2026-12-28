@@ -13,6 +13,16 @@ Aplikasi Android untuk menghubungkan mahasiswa dan dosen dalam bimbingan tugas a
 
 Mahasiswa dan dosen harus memakai email masing-masing. Mereka dapat terhubung jika nama kampus di profil sama. Firebase Authentication mensyaratkan email unik untuk setiap akun. NIM/NIP tetap disimpan untuk profil dan pemeriksaan keunikan saat pendaftaran, tetapi tidak dipakai untuk mencari email saat login.
 
+## Kontribusi Saya
+
+- Mengembangkan alur aplikasi Flutter untuk mahasiswa dan dosen, termasuk pendaftaran, login, beranda, profil, dan navigasi.
+- Membuat fitur ketersediaan dosen, pengajuan serta perubahan jadwal bimbingan, status pengajuan, dan penguncian slot agar jadwal tidak bentrok.
+- Mengintegrasikan Firebase Authentication dan Cloud Firestore untuk profil, bimbingan, percakapan, serta progres skripsi.
+- Menulis aturan keamanan Firestore untuk membatasi akses profil, bimbingan, pesan, progres, direktori dosen, dan slot jadwal berdasarkan peran serta peserta.
+- Menyiapkan konfigurasi Android dan dokumentasi instalasi, penggunaan, serta pengaturan Firebase.
+
+**Teknologi:** Flutter, Dart, Firebase Authentication, Cloud Firestore.
+
 ## Persyaratan
 
 - Flutter SDK dan Dart yang memenuhi batas SDK di `pubspec.yaml`.
