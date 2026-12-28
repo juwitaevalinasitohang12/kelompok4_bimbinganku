@@ -54,10 +54,9 @@ class FirestoreService {
       .map((d) => d.exists ? Bimbingan.fromDoc(d) : null);
 
   Stream<List<UserModel>> daftarDosen() => _db
-      .collection('users')
-      .where('peran', isEqualTo: 'dosen')
+      .collection('direktori_dosen')
       .snapshots()
-      .map((s) => s.docs.map((d) => UserModel.fromDoc(d)).toList());
+      .map((s) => s.docs.map(UserModel.fromDosenDirectory).toList());
 
   Stream<List<Ketersediaan>> ketersediaan(String dosenId) => _ketersediaan
       .where('dosenId', isEqualTo: dosenId)
@@ -67,7 +66,7 @@ class FirestoreService {
   /// Jam yang sudah terisi pada tanggal tertentu.
   Stream<Set<String>> slotTerisi(String dosenId, DateTime tgl) => _slot
       .where('dosenId', isEqualTo: dosenId)
-      .where('tanggalKey', isEqualTo: tanggalKey(tgl))
+      .where('tanggal', isEqualTo: Timestamp.fromDate(hanyaTanggal(tgl)))
       .snapshots()
       .map((s) => s.docs.map((d) => d['jamMulai'] as String).toSet());
 
@@ -143,8 +142,7 @@ class FirestoreService {
     final batch = _db.batch();
     batch.set(_slot.doc(slotId(b.dosenId, b.tanggal, b.jamMulai)), {
       'dosenId': b.dosenId,
-      'mahasiswaId': b.mahasiswaId,
-      'tanggalKey': tanggalKey(b.tanggal),
+      'tanggal': Timestamp.fromDate(hanyaTanggal(b.tanggal)),
       'jamMulai': b.jamMulai,
       'bimbinganId': ref.id,
     });
@@ -205,8 +203,7 @@ class FirestoreService {
       if (slotLamaDoc?.exists == true) tx.delete(slotLama);
       tx.set(slotBaru, {
         'dosenId': b.dosenId,
-        'mahasiswaId': b.mahasiswaId,
-        'tanggalKey': tanggalKey(tgl),
+        'tanggal': Timestamp.fromDate(hanyaTanggal(tgl)),
         'jamMulai': jam,
         'bimbinganId': b.id,
       });

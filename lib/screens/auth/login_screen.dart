@@ -25,7 +25,6 @@ class _LoginScreenState extends State<LoginScreen>
   String? _errId;
   String? _errSandi;
   String? _pesanLogin;
-  bool _idBelumTerdaftar = false;
 
   late final AnimationController _animasi = AnimationController(
     vsync: this,
@@ -62,12 +61,9 @@ class _LoginScreenState extends State<LoginScreen>
     final id = _id.text.trim();
     final sandi = _sandi.text;
     setState(() {
-      _errId = id.isEmpty
-          ? 'Periksa kembali ${_dosen ? 'NIP' : 'NIM'} atau email Anda.'
-          : null;
+      _errId = id.isEmpty ? 'Email kampus wajib diisi.' : null;
       _errSandi = sandi.isEmpty ? 'Kata sandi wajib diisi.' : null;
       _pesanLogin = null;
-      _idBelumTerdaftar = false;
     });
     if (_errId != null || _errSandi != null) return;
 
@@ -82,8 +78,6 @@ class _LoginScreenState extends State<LoginScreen>
       if (mounted) {
         setState(() {
           _pesanLogin = e.pesan;
-          _idBelumTerdaftar =
-              e.pesan.contains('belum terdaftar') && !id.contains('@');
         });
       }
     } finally {
@@ -92,14 +86,8 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   void _bukaDaftar() {
-    final id = _id.text.trim();
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => RegisterScreen(
-          peran: widget.peran,
-          initialNomor: id.contains('@') ? null : id,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => RegisterScreen(peran: widget.peran)),
     );
   }
 
@@ -161,7 +149,6 @@ class _LoginScreenState extends State<LoginScreen>
             onChanged: (value) => setState(() {
               if (value.trim().isNotEmpty) _errId = null;
               _pesanLogin = null;
-              _idBelumTerdaftar = false;
             }),
             decoration: _dekorasiInput(
               hint: 'Masukkan $idLabel',
@@ -240,20 +227,6 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                           ],
                         ),
-                        if (_idBelumTerdaftar)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: _loading ? null : _bukaDaftar,
-                              icon: const Icon(
-                                Icons.person_add_alt_1,
-                                size: 17,
-                              ),
-                              label: Text(
-                                'Daftarkan ${_dosen ? 'NIP' : 'NIM'} ini',
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -266,7 +239,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     final lain = _dosen ? Peran.mahasiswa : Peran.dosen;
-    final idLabel = _dosen ? 'NIP atau email kampus' : 'NIM atau email kampus';
+    const idLabel = 'Email kampus';
     final deskripsi = _dosen
         ? 'Masuk untuk mengelola jadwal dan pengajuan bimbingan.'
         : 'Masuk untuk mengajukan bimbingan dan memantau statusnya.';

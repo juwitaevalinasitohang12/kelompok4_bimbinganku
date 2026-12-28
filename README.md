@@ -4,14 +4,14 @@ Aplikasi Android untuk menghubungkan mahasiswa dan dosen dalam bimbingan tugas a
 
 ## Fitur
 
-- Pendaftaran dan login mahasiswa atau dosen menggunakan email dan kata sandi.
+- Pendaftaran menggunakan email dan kata sandi; login memakai email kampus.
 - Pencarian dosen berdasarkan nama kampus yang diisi pada profil.
 - Pengaturan ketersediaan dosen dan pengajuan jadwal bimbingan.
 - Status bimbingan dan percakapan teks melalui Cloud Firestore.
 - Lampiran PDF tidak tersedia pada konfigurasi gratis. Cloud Storage memerlukan paket Blaze berbayar.
 - Progres Bab 1–3 dan target selesai skripsi.
 
-Mahasiswa dan dosen harus memakai email masing-masing. Mereka dapat terhubung jika nama kampus di profil sama. Firebase Authentication mensyaratkan email unik untuk setiap akun.
+Mahasiswa dan dosen harus memakai email masing-masing. Mereka dapat terhubung jika nama kampus di profil sama. Firebase Authentication mensyaratkan email unik untuk setiap akun. NIM/NIP tetap disimpan untuk profil dan pemeriksaan keunikan saat pendaftaran, tetapi tidak dipakai untuk mencari email saat login.
 
 ## Persyaratan
 
@@ -69,7 +69,7 @@ Gunakan bagian ini jika Anda pemilik proyek atau memiliki izin untuk menyiapkan 
    firebase deploy --project PROJECT_ID --only firestore:rules
    ```
 
-Pastikan `PROJECT_ID` benar sebelum deploy. Perintah tersebut menerbitkan `firestore.rules` ke proyek yang dipilih. Jangan deploy ke proyek produksi atau proyek orang lain tanpa izin.
+Pastikan `PROJECT_ID` benar sebelum deploy. Perintah tersebut menerbitkan `firestore.rules` ke proyek yang dipilih. Aturan baru menutup pencarian NIM/NIP sebelum login; pengguna masuk dengan email kampus. Slot jadwal baru tidak lagi menyimpan UID mahasiswa. Jika proyek sudah berisi dokumen `slot_terisi` versi lama yang menyertakan `mahasiswaId`, migrasikan dokumen tersebut terlebih dahulu; aturan baru menolak pembacaan dokumen lama sampai UID itu dihapus. Setelah deploy, dosen yang sudah punya akun perlu login sekali agar profil ringkasnya dibuat di `direktori_dosen`. Jangan deploy ke proyek produksi atau proyek orang lain tanpa izin.
 
 Cloud Storage untuk lampiran PDF tidak disertakan pada konfigurasi gratis karena membutuhkan paket Blaze yang menghubungkan proyek dengan billing. Jangan aktifkan jika ingin tetap memakai paket gratis.
 

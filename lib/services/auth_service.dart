@@ -26,7 +26,7 @@ String pesanAuth(String code) {
     case 'wrong-password':
       return 'Kata sandi tidak sesuai.';
     case 'invalid-credential':
-      return 'NIM/email atau kata sandi tidak sesuai.';
+      return 'Email atau kata sandi tidak sesuai.';
     case 'too-many-requests':
       return 'Terlalu banyak percobaan. Coba lagi beberapa saat.';
     case 'user-disabled':
@@ -63,28 +63,20 @@ class AuthService {
       .snapshots()
       .map((d) => d.exists ? UserModel.fromDoc(d) : null);
 
-  /// Login dengan NIM/NIP atau email kampus (tidak membatasi peran).
+  Map<String, dynamic> _dataDirektoriDosen(UserModel user) => {
+    'uid': user.uid,
+    'nama': user.nama,
+    'kampus': user.kampus,
+    'prodi': user.prodi,
+    'ruang': user.ruang,
+  };
+
+  /// Login dengan email kampus (tidak membatasi peran).
   Future<void> login({required String id, required String sandi}) async {
-    const salah = 'NIM/email atau kata sandi tidak sesuai.';
-    var email = id.trim();
+    const salah = 'Email atau kata sandi tidak sesuai.';
+    final email = id.trim();
     User? penggunaMasuk;
     try {
-      if (!email.contains('@')) {
-        final nomor = email;
-        final idx = await _db.collection('nomor_induk').doc(nomor).get();
-        if (!idx.exists) {
-          throw AuthGagal(
-            'NIM/NIP $nomor belum terdaftar. Daftar akun terlebih dahulu '
-            'atau masuk menggunakan email kampus.',
-          );
-        }
-        email = (idx.data()?['email'] as String?)?.trim() ?? '';
-        if (email.isEmpty) {
-          throw AuthGagal(
-            'Data email untuk NIM/NIP ini belum lengkap. Hubungi pengelola aplikasi.',
-          );
-        }
-      }
       final cred = await _auth.signInWithEmailAndPassword(
         email: email,
         password: sandi,
@@ -101,6 +93,13 @@ class AuthService {
           );
         }
         throw AuthGagal('Profil pengguna tidak ditemukan.');
+      }
+      final user = UserModel.fromDoc(doc);
+      if (user.isDosen) {
+        await _db
+            .collection('direktori_dosen')
+            .doc(user.uid)
+            .set(_dataDirektoriDosen(user));
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'network-request-failed') {
@@ -119,15 +118,14 @@ class AuthService {
           );
         }
       }
-      if (e.code == 'permission-denied') {
-        throw AuthGagal(
-          'Akses Firestore ditolak. Aturan Firestore proyek belum mengizinkan '
-          'pencarian NIM. Publikasikan firestore.rules, atau masuk memakai '
-          'email kampus.',
-        );
-      }
       if (e.code == 'unavailable') {
         throw AuthGagal('Firestore tidak dapat dijangkau. Periksa koneksi.');
+      }
+      if (e.code == 'permission-denied') {
+        throw AuthGagal(
+          'Akses profil Firebase ditolak. Pastikan aturan Firestore terbaru '
+          'sudah diterbitkan.',
+        );
       }
       throw AuthGagal(salah);
     }
@@ -157,7 +155,7 @@ class AuthService {
       final user = UserModel(
         uid: uid,
         nama: nama.trim(),
-        email: email.trim(),
+        email: akunBaru.email ?? email.trim(),
         peran: peran,
         nomorInduk: nomorInduk.trim(),
         kampus: kampus.trim(),
@@ -172,6 +170,12 @@ class AuthService {
         'email': user.email,
         'uid': uid,
       });
+      if (user.isDosen) {
+        batch.set(
+          _db.collection('direktori_dosen').doc(uid),
+          _dataDirektoriDosen(user),
+        );
+      }
       await batch.commit();
     } on FirebaseAuthException catch (e) {
       throw AuthGagal(pesanAuth(e.code));
@@ -234,7 +238,35 @@ class AuthService {
       throw AuthGagal('Sesi berakhir. Masuk kembali untuk mengubah profil.');
     }
     try {
-      await _db.collection('users').doc(uid).update({'kampus': kampus.trim()});
+      final userRef = _db.collection('users').doc(uid);
+      final userDoc = await userRef.get();
+      if (!userDoc.exists) {
+        throw AuthGagal('Profil pengguna tidak ditemukan. Masuk kembali.');
+      }
+      final user = UserModel.fromDoc(userDoc);
+      final updated = UserModel(
+        uid: user.uid,
+        nama: user.nama,
+        email: user.email,
+        peran: user.peran,
+        roles: user.roles,
+        nomorInduk: user.nomorInduk,
+        kampus: kampus.trim(),
+        prodi: user.prodi,
+        judulTa: user.judulTa,
+        dosenPembimbingId: user.dosenPembimbingId,
+        dosenPembimbingNama: user.dosenPembimbingNama,
+        ruang: user.ruang,
+      );
+      final batch = _db.batch();
+      batch.update(userRef, {'kampus': kampus.trim()});
+      if (user.isDosen) {
+        batch.set(
+          _db.collection('direktori_dosen').doc(uid),
+          _dataDirektoriDosen(updated),
+        );
+      }
+      await batch.commit();
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
         throw AuthGagal(

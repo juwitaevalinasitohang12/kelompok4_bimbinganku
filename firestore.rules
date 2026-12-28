@@ -9,101 +9,150 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    function isDosen() {
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function isDosen(uid) {
+      return exists(userPath(uid)) &&
+        get(userPath(uid)).data.peran == 'dosen';
+    }
+
+    function peserta(data) {
       return signedIn() &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.peran == 'dosen';
+        (data.mahasiswaId == request.auth.uid ||
+         data.dosenId == request.auth.uid);
     }
 
     match /users/{uid} {
-      // Dosen dapat ditemukan saat mahasiswa mendaftar; pengguna dapat
-      // membaca profilnya sendiri setelah masuk.
-      allow get: if own(uid) || resource.data.peran == 'dosen';
-      allow list: if resource.data.peran == 'dosen';
-      allow create: if own(uid) && request.resource.data.peran in ['dosen', 'mahasiswa'];
+      // Profil lengkap dan data kontak hanya bisa dibaca pemiliknya.
+      allow get: if own(uid);
+      allow list: if false;
+
+      allow create: if own(uid) &&
+        request.resource.data.peran in ['dosen', 'mahasiswa'] &&
+        request.resource.data.nomorInduk is string &&
+        request.resource.data.nomorInduk.size() > 0 &&
+        request.resource.data.email == request.auth.token.email &&
+        getAfter(/databases/$(database)/documents/nomor_induk/$(request.resource.data.nomorInduk)).data.uid == uid;
+
+      // Aplikasi hanya mengizinkan pengguna mengubah nama kampusnya.
       allow update: if own(uid) &&
-        request.resource.data.peran == resource.data.peran &&
-        request.resource.data.nomorInduk == resource.data.nomorInduk;
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['kampus']);
+      allow delete: if false;
+    }
+
+    match /direktori_dosen/{uid} {
+      // Direktori berisi nama, kampus, prodi, dan ruang saja.
+      allow get, list: if signedIn();
+      allow create, update: if own(uid) &&
+        getAfter(userPath(uid)).data.peran == 'dosen' &&
+        request.resource.data.uid == uid &&
+        request.resource.data.keys().hasOnly([
+          'uid', 'nama', 'kampus', 'prodi', 'ruang'
+        ]);
       allow delete: if false;
     }
 
     match /nomor_induk/{nomor} {
-      // Login NIM/NIP melakukan get berdasarkan ID sebelum autentikasi.
-      // List tetap ditutup agar seluruh indeks tidak dapat diunduh.
-      allow get: if true;
-      allow list: if false;
+      // Tidak bisa dipakai untuk mencari email/UID sebelum login.
+      allow read: if false;
       allow create: if signedIn() &&
-        request.resource.data.uid == request.auth.uid;
+        request.resource.data.keys().hasOnly(['email', 'uid']) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.email == request.auth.token.email &&
+        getAfter(userPath(request.auth.uid)).data.nomorInduk == nomor;
       allow update, delete: if false;
     }
 
     match /bimbingan/{id} {
-      function peserta() {
-        return signedIn() &&
-          (resource.data.mahasiswaId == request.auth.uid ||
-           resource.data.dosenId == request.auth.uid);
+      function pesertaSebelum() {
+        return peserta(resource.data);
       }
 
-      allow get, list: if peserta();
+      function pesertaSesudah() {
+        return peserta(request.resource.data);
+      }
+
+      allow get, list: if pesertaSebelum();
+
       allow create: if signedIn() &&
         request.resource.data.mahasiswaId == request.auth.uid &&
-        request.resource.data.status == 'diajukan';
-      allow update: if peserta() && (
-        (resource.data.dosenId == request.auth.uid &&
-          request.resource.data.dosenId == resource.data.dosenId &&
-          request.resource.data.mahasiswaId == resource.data.mahasiswaId &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'riwayat', 'alasan', 'pesanDosen', 'tanggal',
-            'jamMulai', 'jamSelesai'
-          ])) ||
-        (resource.data.mahasiswaId == request.auth.uid &&
-          request.resource.data.dosenId == resource.data.dosenId &&
-          request.resource.data.mahasiswaId == resource.data.mahasiswaId &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'riwayat'
-          ]))
-      );
+        request.resource.data.dosenId is string &&
+        request.resource.data.dosenId != request.auth.uid &&
+        isDosen(request.resource.data.dosenId) &&
+        request.resource.data.status == 'diajukan' &&
+        request.resource.data.keys().hasOnly([
+          'mahasiswaId', 'mahasiswaNama', 'mahasiswaNim', 'mahasiswaProdi',
+          'judulTa', 'dosenId', 'dosenNama', 'topik', 'tanggal', 'jamMulai',
+          'jamSelesai', 'catatan', 'status', 'ruang', 'alasan', 'pesanDosen',
+          'waktuDibuat', 'riwayat'
+        ]);
+
+      allow update: if pesertaSebelum() && pesertaSesudah() &&
+        request.resource.data.mahasiswaId == resource.data.mahasiswaId &&
+        request.resource.data.dosenId == resource.data.dosenId && (
+          (request.auth.uid == resource.data.dosenId &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([
+                'status', 'riwayat', 'alasan', 'pesanDosen', 'tanggal',
+                'jamMulai', 'jamSelesai'
+              ]) &&
+            ((resource.data.status == 'diajukan' &&
+              request.resource.data.status in [
+                'disetujui', 'ditolak', 'diusulkanUlang'
+              ]) ||
+             (resource.data.status == 'disetujui' &&
+              request.resource.data.status == 'selesai'))) ||
+          (request.auth.uid == resource.data.mahasiswaId &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'riwayat']) &&
+            resource.data.status == 'diusulkanUlang' &&
+            request.resource.data.status in ['disetujui', 'dibatalkan'])
+        );
+
       allow delete: if signedIn() &&
         resource.data.mahasiswaId == request.auth.uid &&
         resource.data.status == 'diajukan';
-    }
 
-    match /bimbingan/{bimbinganId}/pesan/{pesanId} {
-      function peserta() {
-        let bimbingan = get(
-          /databases/$(database)/documents/bimbingan/$(bimbinganId)
-        ).data;
-        return signedIn() &&
-          (bimbingan.mahasiswaId == request.auth.uid ||
-           bimbingan.dosenId == request.auth.uid);
+      match /pesan/{pesanId} {
+        function pesertaBimbingan() {
+          let b = get(
+            /databases/$(database)/documents/bimbingan/$(id)
+          ).data;
+          return signedIn() &&
+            (b.mahasiswaId == request.auth.uid ||
+             b.dosenId == request.auth.uid);
+        }
+
+        allow read: if pesertaBimbingan();
+        allow create: if pesertaBimbingan() &&
+          request.resource.data.keys().hasOnly([
+            'senderId', 'senderNama', 'text', 'storagePath',
+            'fileName', 'fileSize', 'waktuDibuat'
+          ]) &&
+          request.resource.data.senderId == request.auth.uid &&
+          request.resource.data.senderNama ==
+            get(userPath(request.auth.uid)).data.nama &&
+          request.resource.data.text is string &&
+          request.resource.data.text.size() <= 2000 &&
+          request.resource.data.storagePath is string &&
+          request.resource.data.fileName is string &&
+          request.resource.data.fileSize is int &&
+          request.resource.data.fileSize >= 0 &&
+          request.resource.data.fileSize <= 10485760 &&
+          (request.resource.data.text.size() > 0 ||
+           request.resource.data.storagePath.size() > 0) &&
+          request.resource.data.waktuDibuat == request.time;
+        allow update, delete: if false;
       }
-
-      allow read: if peserta();
-      allow create: if peserta() &&
-        request.resource.data.keys().hasOnly([
-          'senderId', 'senderNama', 'text', 'storagePath',
-          'fileName', 'fileSize', 'waktuDibuat'
-        ]) &&
-        request.resource.data.senderId == request.auth.uid &&
-        request.resource.data.senderNama ==
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nama &&
-        request.resource.data.text is string &&
-        request.resource.data.text.size() <= 2000 &&
-        request.resource.data.storagePath is string &&
-        request.resource.data.fileName is string &&
-        request.resource.data.fileSize is int &&
-        request.resource.data.fileSize >= 0 &&
-        request.resource.data.fileSize <= 10485760 &&
-        (request.resource.data.text.size() > 0 ||
-         request.resource.data.storagePath.size() > 0) &&
-        request.resource.data.waktuDibuat == request.time;
-      allow update, delete: if false;
     }
 
     match /progres_skripsi/{uid} {
       function mahasiswaPemilik() {
         return own(uid) &&
-          get(/databases/$(database)/documents/users/$(uid)).data.peran ==
-            'mahasiswa';
+          get(userPath(uid)).data.peran == 'mahasiswa';
       }
 
       allow read: if mahasiswaPemilik();
@@ -133,22 +182,62 @@ service cloud.firestore {
     match /ketersediaan/{id} {
       allow read: if signedIn();
       allow create, update: if signedIn() &&
-        request.resource.data.dosenId == request.auth.uid && isDosen();
-      allow delete: if signedIn() && resource.data.dosenId == request.auth.uid && isDosen();
+        request.resource.data.dosenId == request.auth.uid &&
+        isDosen(request.auth.uid) &&
+        request.resource.data.hari is int &&
+        request.resource.data.hari >= 1 &&
+        request.resource.data.hari <= 7 &&
+        request.resource.data.jamMulai is string &&
+        request.resource.data.jamSelesai is string &&
+        request.resource.data.aktif is bool &&
+        request.resource.data.keys().hasOnly([
+          'dosenId', 'hari', 'jamMulai', 'jamSelesai', 'aktif'
+        ]);
+      allow delete: if signedIn() &&
+        resource.data.dosenId == request.auth.uid &&
+        isDosen(request.auth.uid);
     }
 
     match /slot_terisi/{id} {
-      allow read: if signedIn();
-      allow create: if signedIn() &&
-        (request.resource.data.mahasiswaId == request.auth.uid ||
-         request.resource.data.dosenId == request.auth.uid);
-      allow update: if signedIn() &&
-        resource.data.bimbinganId == request.resource.data.bimbinganId &&
-        (resource.data.mahasiswaId == request.auth.uid ||
-         resource.data.dosenId == request.auth.uid);
+      function bimbinganAfter(idBimbingan) {
+        let path = /databases/$(database)/documents/bimbingan/$(idBimbingan);
+        return existsAfter(path) &&
+          getAfter(path).data.dosenId == request.resource.data.dosenId &&
+          getAfter(path).data.tanggal == request.resource.data.tanggal &&
+          getAfter(path).data.jamMulai == request.resource.data.jamMulai &&
+          (getAfter(path).data.mahasiswaId == request.auth.uid ||
+           getAfter(path).data.dosenId == request.auth.uid);
+      }
+
+      // Jam sibuk bisa dilihat setelah login. Tolak slot versi lama yang
+      // masih membawa UID mahasiswa sampai dokumennya dimigrasikan.
+      allow read: if signedIn() &&
+        resource.data.keys().hasOnly([
+          'dosenId', 'tanggal', 'jamMulai', 'bimbinganId'
+        ]);
+
+      allow create, update: if signedIn() &&
+        request.resource.data.keys().hasOnly([
+          'dosenId', 'tanggal', 'jamMulai', 'bimbinganId'
+        ]) &&
+        request.resource.data.dosenId is string &&
+        request.resource.data.tanggal is timestamp &&
+        request.resource.data.jamMulai is string &&
+        request.resource.data.bimbinganId is string &&
+        bimbinganAfter(request.resource.data.bimbinganId);
+
       allow delete: if signedIn() &&
-        (resource.data.mahasiswaId == request.auth.uid ||
-         resource.data.dosenId == request.auth.uid);
+        exists(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)) &&
+        (get(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.mahasiswaId == request.auth.uid ||
+         get(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.dosenId == request.auth.uid) &&
+        ((!existsAfter(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)) &&
+          request.auth.uid == get(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.mahasiswaId &&
+          get(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.status == 'diajukan') ||
+         (existsAfter(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)) &&
+          ((request.auth.uid == get(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.dosenId &&
+            getAfter(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.status in ['ditolak', 'diusulkanUlang']) ||
+           (request.auth.uid == get(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.mahasiswaId &&
+            getAfter(/databases/$(database)/documents/bimbingan/$(resource.data.bimbinganId)).data.status == 'dibatalkan')));
     }
   }
 }

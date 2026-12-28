@@ -58,6 +58,24 @@ class UserModel {
     );
   }
 
+  /// Public fields shown in the signed-in lecturer directory.
+  factory UserModel.fromDosenDirectory(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final d = doc.data() ?? const <String, dynamic>{};
+    return UserModel(
+      uid: doc.id,
+      nama: d['nama'] as String? ?? '',
+      email: '',
+      peran: Peran.dosen,
+      roles: const ['dosen'],
+      nomorInduk: '',
+      kampus: d['kampus'] as String? ?? '',
+      prodi: d['prodi'] as String? ?? 'Informatika',
+      ruang: d['ruang'] as String? ?? 'Ruang dosen lantai 3',
+    );
+  }
+
   Map<String, dynamic> toMap() => {
     'nama': nama,
     'email': email,
